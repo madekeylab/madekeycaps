@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.keycap-archivist.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.keycap-archivist.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Madekeycaps — 아티산 키캡 도감 · 구매</title>
-<meta name="description" content="아티산 키캡 작가 239명과 7만여 점의 컬러웨이를 백과사전처럼 찾아보고, 재고가 있는 작품은 바로 주문하는 곳. 작가 응원, 커스텀 주문, 나만의 전시실 My Atlas.">
+<meta name="description" content="아티산 키캡 작가 239명과 7만여 점의 컬러웨이를 백과사전처럼 찾아보고, 새제품·중고를 안전거래로 사고팔고, 작가와 공제(공동제작)·콜라보를 하는 곳. 나만의 전시실 My Atlas.">
 <meta name="theme-color" content="#0e3b37">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='46' rx='10' fill='%230e3b37'/%3E%3Crect x='14' y='14' width='36' height='30' rx='7' fill='%23ff4f8b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.keycap-archivist.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
@@ -27,6 +31,8 @@
       <a href="#/makers" data-nav="makers">작가</a>
       <a href="#/discover" data-nav="discover">발견</a>
       <a href="#/shop" data-nav="shop">구매</a>
+      <a href="#/sell" data-nav="sell">판매</a>
+      <a href="#/gb" data-nav="gb">공제</a>
       <a href="#/collect" data-nav="collect">수집 <span class="badge" id="favCount" hidden></span></a>
       <a href="#/about" data-nav="about">소개</a>
     </nav>
@@ -43,7 +49,7 @@
 
 <footer class="foot">
   <div class="foot-in">
-    <p><b>Madekeycaps</b> · 아티산 키캡 도감 · 구매 · 작가 응원</p>
+    <p><b>Madekeycaps</b> · 아티산 키캡 도감 · 새제품·중고 안전거래 · 공제 · 작가 콜라보</p>
     <p>도감 데이터: <a href="https://www.keycap-archivist.com" rel="noopener noreferrer">Keycap Archivist</a>(keycap.info 카탈로그). 모든 작품 이미지와 디자인의 권리는 각 작가에게 있습니다.</p>
     <noscript><p>이 사이트는 JavaScript 가 필요합니다.</p></noscript>
   </div>

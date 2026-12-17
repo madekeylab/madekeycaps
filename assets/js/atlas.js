@@ -27,7 +27,7 @@ export async function viewAtlas(ctx) {
   }
   const makers = [...new Set(items.map(i => i.m))];
   const newSet = new Set(ctx.myMakersNew());
-  const name = auth.user.profile?.name || auth.user.email.split('@')[0];
+  const name = auth.label;
   let room = '';
 
   main.innerHTML = `
@@ -90,7 +90,7 @@ export async function viewAtlas(ctx) {
     }).join('') : '<p class="mute">아직 내 작가가 없어요. 작가 페이지에서 ‘응원하기’를 누르거나 작품을 구매하면 자동으로 추가돼요.</p>';
   }
   function drawList() {
-    $('#ownList').innerHTML = items.length ? `<ul class="ownlist">${items.map(it => `<li><span class="cart-img">${img(it.i, it.n)}</span><span class="cart-t"><b>${esc(it.n || '')}</b><span class="mute small">${esc(makerName(it.m))}${it.src === 'purchase' ? ' · 구매' : ''}</span></span>${it.src === 'purchase' ? '' : `<button class="btn ghost sm" type="button" data-rm="${esc(it.i)}">전시 내리기</button>`}</li>`).join('')}</ul>` : '';
+    $('#ownList').innerHTML = items.length ? `<ul class="ownlist">${items.map(it => `<li><span class="cart-img">${img(it.i, it.n)}</span><span class="cart-t"><b>${esc(it.n || '')}</b><span class="mute small">${esc(makerName(it.m))}${it.src === 'purchase' ? ' · 구매' : ''}</span></span><span class="row nowrap"><a class="btn ghost sm" href="#/sell/new/${esc(it.m)}/${esc(it.i)}">중고 판매</a>${it.src === 'purchase' ? '' : `<button class="btn ghost sm" type="button" data-rm="${esc(it.i)}">전시 내리기</button>`}</span></li>`).join('')}</ul>` : '';
   }
   drawRooms(); drawTrack(); drawMakers(); drawList();
 

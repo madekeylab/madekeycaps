@@ -1,0 +1,16 @@
+{
+  "name": "Madekeycaps — 아티산 키캡 도감 · 구매",
+  "short_name": "Madekeycaps",
+  "description": "아티산 키캡 도감, 새제품·중고 거래, 공제, 작가 응원",
+  "lang": "ko",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#0e3b37",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
