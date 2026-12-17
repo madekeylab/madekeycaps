@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아티산 아틀라스 — 아티산 키캡 작가 도감</title>
+<meta name="description" content="아티산 키캡 작가 239명과 7만여 점의 컬러웨이를 작가별로 둘러보는 도감. 작가 인스타그램, 조각(sculpt)별 작품 이미지, 출시일과 수량 정보를 제공합니다.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e3b37">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='46' rx='10' fill='%230e3b37'/%3E%3Crect x='14' y='14' width='36' height='30' rx='7' fill='%23ff4f8b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.keycap-archivist.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#/" aria-label="아티산 아틀라스 홈">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="29" rx="7" class="lg-base"/><rect x="8" y="9" width="24" height="19" rx="5" class="lg-top"/><circle cx="20" cy="18.5" r="4.5" class="lg-dot"/></svg>
+      <span>Artisan<b>Atlas</b></span>
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="#/" data-nav="home">작가</a>
+      <a href="#/discover" data-nav="discover">발견</a>
+      <a href="#/favorites" data-nav="favorites">즐겨찾기 <span class="badge" id="favCount" hidden></span></a>
+      <a href="#/about" data-nav="about">소개</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="loading" id="boot">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>작가 목록을 불러오는 중…</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p><b>Artisan Atlas</b> · 아티산 키캡 작가 도감</p>
+    <p>데이터 출처: <a href="https://www.keycap-archivist.com" rel="noopener">Keycap Archivist</a>(작가들이 관리하는 <a href="https://keycap.info" rel="noopener">keycap.info</a> 카탈로그 기반). 모든 작품 이미지와 디자인의 권리는 각 작가에게 있습니다.</p>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="lb-scrim" data-close></div>
+  <div class="lb-box">
+    <button class="lb-x" data-close aria-label="닫기">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <figure class="lb-fig">
+      <img id="lbImg" alt="">
+      <div class="lb-spin spinner" aria-hidden="true"></div>
+      <button class="lb-nav prev" id="lbPrev" aria-label="이전 작품"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="lb-nav next" id="lbNext" aria-label="다음 작품"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </figure>
+    <aside class="lb-info">
+      <p class="lb-maker" id="lbMaker"></p>
+      <h2 id="lbTitle"></h2>
+      <p class="lb-sculpt" id="lbSculpt"></p>
+      <dl class="lb-dl" id="lbMeta"></dl>
+      <div class="lb-tags" id="lbTags"></div>
+      <div class="lb-act">
+        <button class="btn fav" id="lbFav" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+          <span>즐겨찾기</span>
+        </button>
+        <a class="btn ghost" id="lbOrig" target="_blank" rel="noopener">원본 이미지</a>
+        <a class="btn ghost" id="lbIg" target="_blank" rel="noopener">인스타그램</a>
+      </div>
+      <p class="lb-pos" id="lbPos"></p>
+    </aside>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
