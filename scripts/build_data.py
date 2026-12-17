@@ -9,7 +9,7 @@
     data/makers.json          작가 목록(인덱스) + 홈 화면 '발견' 풀
     data/makers/<slug>.json   작가별 조각(sculpt)·컬러웨이 상세
 """
-import json, os, re, sys, random, urllib.request
+import json, os, re, sys, random, datetime, urllib.request
 
 SRC = "https://raw.githubusercontent.com/keycap-archivist/database/master/db/catalog.json"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +30,28 @@ def parse_date(s):
     m = re.search(r"[A-Za-z]{3,}", s)
     mo = MONTHS.get(m.group(0)[:3].lower()) if m else None
     return int(y.group(0)), mo
+
+
+# 스타일 태그: 컬러웨이/조각 이름의 키워드로 분류 (추천 시스템용)
+STYLES = [
+    ("우주·갤럭시", "galaxy cosmic cosmos space nebula star stars stellar astral celestial aurora moon lunar solar planet void nova comet orbit eclipse"),
+    ("다크·호러", "blood bloody dead death zombie skull horror demon hell nightmare dark shadow bone bones grave ghoul rot venom curse cursed evil doom reaper"),
+    ("메탈릭·골드", "gold golden silver chrome metal metallic bronze copper steel iron brass platinum gilded"),
+    ("자연·숲", "forest moss jade leaf leaves bonsai flower flowers sakura blossom garden bloom fern tree wood earth stone rock autumn spring mushroom matcha"),
+    ("바다·아이스", "ocean sea wave waves aqua coral tide reef ice icy frost frozen glacier winter snow water rain"),
+    ("파스텔·스위트", "pastel candy sugar sweet pink peach mochi cream milk bubble baby cute berry strawberry cotton honey love heart lemonade cake"),
+    ("네온·사이버", "neon cyber glow uv synth vapor vaporwave electric radioactive acid laser plasma hologram holo rainbow toxic"),
+    ("불꽃·레드", "fire flame lava magma inferno ember blaze red crimson ruby scarlet"),
+    ("모노·클래식", "black white mono monochrome ink noir classic vintage pearl grey gray smoke onyx"),
+    ("시즌·축제", "christmas xmas halloween pumpkin santa valentine easter tet holiday snowman spooky"),
+    ("동물 캐릭터", "cat kitty dog bear tiger rabbit bunny fox frog owl shiba corgi panda dragon fish koi bird duck monkey hamster otter whale shark wolf"),
+]
+STYLE_WORDS = [set(w.split()) for _, w in STYLES]
+
+
+def style_tags(*texts):
+    words = set(re.findall(r"[a-z]+", " ".join(t or "" for t in texts).lower()))
+    return [i for i, ws in enumerate(STYLE_WORDS) if words & ws]
 
 
 def slugify(name, used):
@@ -63,6 +85,21 @@ def main():
     for f in os.listdir(os.path.join(OUT, "makers")):
         os.remove(os.path.join(OUT, "makers", f))
 
+    seen_path = os.path.join(OUT, "_seen.json")
+    try:
+        with open(seen_path, encoding="utf-8") as f:
+            seen = json.load(f)
+    except FileNotFoundError:
+        seen = {}
+    baseline = not seen
+    today = datetime.date.today()
+    stamp = int(today.strftime("%Y%m%d"))
+    # 최근 판단 기준: 출시 60일 이내 또는 아카이브에 30일 이내 새로 등록
+    recent_t = int((today - datetime.timedelta(days=62)).strftime("%Y%m"))
+    recent_seen = int((today - datetime.timedelta(days=30)).strftime("%Y%m%d"))
+    now_t = int(today.strftime("%Y%m"))
+    newest = []
+
     used, index, pool = set(), [], []
     totals = {"makers": 0, "sculpts": 0, "colorways": 0}
     rnd = random.Random(42)
@@ -94,6 +131,15 @@ def main():
                     cw["pc"] = str(c["photoCredit"]).strip()
                 if (c.get("note") or "").strip():
                     cw["no"] = c["note"].strip()
+                tags = style_tags(c.get("name"), s.get("name"))
+                if tags:
+                    cw["st"] = tags
+                if c["id"] not in seen:
+                    seen[c["id"]] = 0 if baseline else stamp
+                fs = seen[c["id"]]
+                is_new = (y and now_t >= cw.get("t", 0) >= recent_t) or (fs and fs >= recent_seen)
+                if is_new:
+                    cw["nw"] = 1
                 if c.get("isCover"):
                     covers.insert(0, c["id"])
                 cws.append(cw)
@@ -102,6 +148,13 @@ def main():
             if not cws:
                 continue
             item = {"i": s["id"], "n": s["name"].strip(), "cw": cws}
+            for c in cws:
+                t = c.get("t", 0) if c.get("t", 0) <= now_t else 0  # 미래 날짜(오기)는 제외
+                rank = max(t * 100, seen.get(c["i"], 0))
+                if rank:
+                    newest.append((rank, {"i": c["i"], "n": c["n"], "sc": item["n"], "m": slug,
+                                          "t": c.get("t"), "d": c.get("d"), "st": c.get("st", []),
+                                          "nw": c.get("nw", 0)}))
             for k, short in (("releaseDate", "d"), ("profile", "p"), ("design", "ds"), ("cast", "ca")):
                 if s.get(k):
                     item[short] = str(s[k])
@@ -140,6 +193,9 @@ def main():
             "y1": max(years) if years else None,
             "cov": covers[:4],
             "src": clean_url(a.get("src")),
+            "nn": sum(1 for s in sculpts for c in s["cw"] if c.get("nw")),
+            "lt": max([c.get("t", 0) if c.get("t", 0) <= now_t else 0 for s in sculpts for c in s["cw"]] + [0]),
+            "sg": sorted({g for s in sculpts for c in s["cw"] for g in c.get("st", [])}),
         }
         index.append(maker)
         detail = dict(maker, sculpts=sculpts)
@@ -149,7 +205,7 @@ def main():
         # 발견 풀: 작가마다 몇 점씩 무작위로
         named = [(s, c) for s in sculpts for c in s["cw"] if c["n"]]
         for s, c in rnd.sample(named, min(4, len(named))):
-            pool.append({"i": c["i"], "n": c["n"], "sc": s["n"], "m": slug})
+            pool.append({"i": c["i"], "n": c["n"], "sc": s["n"], "m": slug, "st": c.get("st", [])})
 
         totals["makers"] += 1
         totals["sculpts"] += len(sculpts)
@@ -157,8 +213,17 @@ def main():
 
     rnd.shuffle(pool)
     with open(os.path.join(OUT, "makers.json"), "w", encoding="utf-8") as f:
-        json.dump({"totals": totals, "makers": index, "pool": pool}, f,
+        newest.sort(key=lambda x: -x[0])
+        per, picked = {}, []
+        for _, it in newest:  # 한 작가가 독식하지 않도록 작가당 4점까지
+            if per.get(it["m"], 0) < 4:
+                per[it["m"]] = per.get(it["m"], 0) + 1
+                picked.append(it)
+        json.dump({"totals": totals, "built": stamp, "styles": [n for n, _ in STYLES],
+                   "makers": index, "pool": pool, "newest": picked[:60]}, f,
                   ensure_ascii=False, separators=(",", ":"))
+    with open(seen_path, "w", encoding="utf-8") as f:
+        json.dump(seen, f, separators=(",", ":"))
     print(totals)
 
 

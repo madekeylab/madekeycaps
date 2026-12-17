@@ -1,12 +1,13 @@
-# 복원 방법 (Artisan Atlas / madekeycaps)
+# 복원 방법 (Madekeycaps)
 
 이 압축 파일에는 사이트를 다시 띄우는 데 필요한 소스 코드와 데이터가 모두 들어 있습니다.
 
 ```
-index.html              페이지
-assets/app.css, app.js  스타일·동작
+index.html, assets/     사이트 화면·동작 (assets/config.js 에 Supabase 설정)
 data/                   작가 239명·컬러웨이 70,504점 데이터 (JSON)
 scripts/build_data.py   데이터 갱신 스크립트
+supabase/               DB 스키마·보안 정책·알림톡 함수 (SETUP.md 참고)
+.github/workflows/      데이터 자동 갱신
 .nojekyll               GitHub Pages 설정 파일
 ```
 
@@ -35,7 +36,12 @@ git push -u origin main
 
 3. 저장소 Settings → Pages → Branch `main`, `/ (root)` → Save.
 
-## 3. 데이터 최신화
+## 3. 회원·주문 데이터
+
+회원·주문·수집 데이터는 Supabase 에 있습니다. Supabase 대시보드 → Database → Backups 에서 백업하세요.
+새 Supabase 프로젝트로 옮길 때는 `supabase/schema.sql` 을 먼저 실행한 뒤 데이터를 가져오면 됩니다.
+
+## 4. 데이터 최신화
 
 ```bash
 python3 scripts/build_data.py
