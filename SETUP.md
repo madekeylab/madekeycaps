@@ -6,10 +6,10 @@
 
 1. https://supabase.com 가입 → **New project** (Region: Northeast Asia (Seoul) 권장)
 2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용을 통째로 붙여 넣고 **Run**
-3. **Project Settings → API** 에서 두 값을 복사해 `assets/config.js` 에 넣고 `main` 에 커밋
+3. **Project Settings → API Keys** 에서 두 값을 복사해 `assets/config.js` 에 넣고 `main` 에 커밋 (✅ 연결 완료: 프로젝트 `madekey`)
    - `supabaseUrl`: `https://xxxx.supabase.co`
-   - `supabaseAnonKey`: `anon` `public` 키
-   - ⚠️ `service_role` 키는 절대 넣지 마세요.
+   - `supabaseAnonKey`: **Publishable** 키(`sb_publishable_...`) 또는 legacy `anon` 키
+   - ⚠️ **Secret** 키(`sb_secret_...`)와 `service_role` 키는 절대 넣지 마세요.
 
 ## 2. 로그인(이메일 링크) 설정
 
