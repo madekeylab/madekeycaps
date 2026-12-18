@@ -844,6 +844,18 @@ alter table public.gb_entries enable row level security;
 alter table public.settings enable row level security;
 alter table public.launch_notices enable row level security;
 
+-- 테이블 접근 권한 (최근 Supabase 프로젝트는 자동으로 주지 않음). 실제로 어떤 행을 보고 고칠지는 아래 RLS 정책이 정함.
+-- 비로그인(anon): 공개 카탈로그(판매 상품·참고 가격대) 읽기만
+revoke all on all tables in schema public from anon;
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.products, public.maker_prices to anon;
+-- 로그인 사용자: 표 단위로 허용하되 행·열 제한은 RLS 와 가드 트리거가 담당
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+-- 서버 함수(Edge Functions, service_role 키는 서버 비밀값에만)
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 do $$ declare r record; begin
   for r in select policyname, tablename from pg_policies where schemaname = 'public' loop
     execute format('drop policy %I on public.%I', r.policyname, r.tablename);
