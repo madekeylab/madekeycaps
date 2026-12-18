@@ -1010,6 +1010,9 @@ document.addEventListener('click', e => { if (!e.target.closest('details.menu'))
     await loadUserData();
     renderHeader(); route();
     registerSW();
+    // 예약 실행(pg_cron)이 없어도 쌓인 알림이 푸시되도록, 로그인한 방문자가 5분에 한 번 발송을 깨움
+    const kick = () => { if (!auth.user || api.mode === 'demo') return; const t = +store.get('mk.pushKick', 0); if (Date.now() - t < 300000) return; store.set('mk.pushKick', Date.now()); api.push.poke(); };
+    setTimeout(kick, 3000); setInterval(kick, 300000);
     document.addEventListener('mk:demo-notify', async e => { await refreshUnread(); renderHeader(); demoLocalNotify(e.detail || {}); });
     setInterval(async () => { if (!auth.user || document.hidden) return; const n = S.unread; await refreshUnread(); if (n !== S.unread) renderHeader(); }, 60000);
   } catch (e) { console.error(e); viewError(); }
