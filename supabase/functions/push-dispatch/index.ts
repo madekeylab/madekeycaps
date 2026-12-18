@@ -106,6 +106,14 @@ async function sendPush(sub: Sub, data: unknown, keys: VapidKeys, subject: strin
 
 /* ===== 발송 ===== */
 const env = (k: string) => Deno.env.get(k) ?? "";
+// 예전 키(anon/service_role)와 새 키(publishable/secret) 어느 쪽이 들어 있어도 동작하게
+const firstKey = (k: string) => {
+  const v = env(k);
+  if (!v.trim().startsWith("{")) return v;
+  try { const o = JSON.parse(v); return String(o.default ?? Object.values(o)[0] ?? ""); } catch { return ""; }
+};
+const ANON_KEY = env("SUPABASE_ANON_KEY") || env("SUPABASE_PUBLISHABLE_KEY") || firstKey("SUPABASE_PUBLISHABLE_KEYS");
+const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY") || env("SUPABASE_SECRET_KEY") || firstKey("SUPABASE_SECRET_KEYS");
 const ORIGIN = env("SITE_ORIGIN") || "https://madekeylab.github.io";
 const SITE = env("SITE_URL") || "https://madekeylab.github.io/madekeycaps/";
 const cors = {
@@ -137,7 +145,7 @@ Deno.serve(async (req) => {
 
   const cron = env("PUSH_CRON_SECRET");
   if (!(cron && safeEqual(req.headers.get("x-cron-secret") ?? "", cron))) {
-    const userClient = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
+    const userClient = createClient(env("SUPABASE_URL"), ANON_KEY, {
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
     });
     const { data: { user } } = await userClient.auth.getUser();
@@ -146,7 +154,8 @@ Deno.serve(async (req) => {
   if (!env("VAPID_PRIVATE_JWK")) return json(200, { skipped: "push not configured" });
   try { vapid ??= await importVapid(env("VAPID_PRIVATE_JWK")); } catch { return json(500, { error: "bad VAPID key" }); }
 
-  const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+  if (!SERVICE_KEY) return json(500, { error: "server key missing" });
+  const admin = createClient(env("SUPABASE_URL"), SERVICE_KEY);
   const { data: rows, error } = await admin.rpc("claim_push_batch", { p_limit: 2000 });
   if (error) return json(500, { error: "claim failed" });
   if (!rows?.length) return json(200, { notifications: 0, sent: 0 });

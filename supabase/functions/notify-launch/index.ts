@@ -17,6 +17,14 @@
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
+// 예전 키(anon/service_role)와 새 키(publishable/secret) 어느 쪽이 들어 있어도 동작하게
+const firstKey = (k: string) => {
+  const v = env(k);
+  if (!v.trim().startsWith("{")) return v;
+  try { const o = JSON.parse(v); return String(o.default ?? Object.values(o)[0] ?? ""); } catch { return ""; }
+};
+const ANON_KEY = env("SUPABASE_ANON_KEY") || env("SUPABASE_PUBLISHABLE_KEY") || firstKey("SUPABASE_PUBLISHABLE_KEYS");
+const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY") || env("SUPABASE_SECRET_KEY") || firstKey("SUPABASE_SECRET_KEYS");
 const ORIGIN = env("SITE_ORIGIN") || "https://madekeylab.github.io";
 const SITE = env("SITE_URL") || "https://madekeylab.github.io/madekeycaps/";
 const cors = {
@@ -48,13 +56,13 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method not allowed" });
 
   const auth = req.headers.get("Authorization") ?? "";
-  const userClient = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
+  const userClient = createClient(env("SUPABASE_URL"), ANON_KEY, {
     global: { headers: { Authorization: auth } },
   });
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return json(401, { error: "login required" });
 
-  const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+  const admin = createClient(env("SUPABASE_URL"), SERVICE_KEY);
   const { data: me } = await admin.from("profiles").select("role").eq("id", user.id).single();
   if (me?.role !== "admin") return json(403, { error: "admin only" });
 
