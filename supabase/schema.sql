@@ -35,6 +35,13 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+-- 이 스키마를 실행하기 전에 이미 가입한 사람의 프로필도 만들어 둠
+insert into public.profiles (id, email, phone)
+select u.id, u.email,
+  case when '0' || substr(regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g'), 3) ~ '^01[016789][0-9]{7,8}$'
+       then '0' || substr(regexp_replace(u.phone, '[^0-9]', '', 'g'), 3) end
+from auth.users u
+on conflict (id) do nothing;
 
 -- 관리자 판별 (RLS 안에서 쓰므로 security definer)
 create or replace function public.is_admin() returns boolean
